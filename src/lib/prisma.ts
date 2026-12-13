@@ -10,20 +10,23 @@ function createPrismaClient() {
   const url = process.env.DATABASE_URL;
   const authToken = process.env.TURSO_AUTH_TOKEN;
 
-  // اگر Turso بود (production)
+  // حالت Turso (روی Vercel)
   if (url && url.startsWith("libsql://") && authToken) {
     const libsql = createClient({
       url,
       authToken,
     });
+
     const adapter = new PrismaLibSQL(libsql);
     return new PrismaClient({ adapter });
   }
 
-  // حالت عادی (لوکال)
+  // حالت لوکال (SQLite)
   return new PrismaClient();
 }
 
 export const prisma = globalForPrisma.prisma ?? createPrismaClient();
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+if (process.env.NODE_ENV !== "production") {
+  globalForPrisma.prisma = prisma;
+}
