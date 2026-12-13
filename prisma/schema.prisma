@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  password  String
+  name      String
+  role      String   @default("USER") // ADMIN | USER
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model WarehouseItem {
+  id                 Int       @id @default(autoincrement())
+  requestDate        String
+  requestNumber      String
+  itemType           String
+  itemCode           String
+  requestedQuantity  Int
+  deliveredQuantity  Int       @default(0)
+  remainingQuantity  Int
+  orderNumber        String
+  unit               String    @default("عدد")
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  deliveries         Delivery[]
+
+  @@index([requestNumber])
+  @@index([itemCode])
+  @@index([orderNumber])
+  @@index([remainingQuantity])
+}
+
+model Delivery {
+  id              Int           @id @default(autoincrement())
+  warehouseItemId Int
+  deliveryDate    String
+  quantity        Int
+  note            String        @default("")
+  createdAt       DateTime      @default(now())
+  warehouseItem   WarehouseItem @relation(fields: [warehouseItemId], references: [id], onDelete: Cascade)
+
+  @@index([warehouseItemId])
+  @@index([deliveryDate])
+}
