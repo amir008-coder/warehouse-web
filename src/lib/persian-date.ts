@@ -1,9 +1,10 @@
+
 import jalaali from "jalaali-js";
 
 export function toShamsi(dateStr: string | Date): string {
   try {
     const date = typeof dateStr === "string" ? new Date(dateStr) : dateStr;
-    if (isNaN(date.getTime())) return dateStr as string;
+    if (isNaN(date.getTime())) return String(dateStr);
     const { jy, jm, jd } = jalaali.toJalaali(date);
     return `${jy}/${String(jm).padStart(2, "0")}/${String(jd).padStart(2, "0")}`;
   } catch {
