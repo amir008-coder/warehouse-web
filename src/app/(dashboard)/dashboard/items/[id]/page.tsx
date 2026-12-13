@@ -3,7 +3,7 @@ import { formatNumber } from "@/lib/utils";
 import { toShamsi } from "@/lib/persian-date";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import AddDeliveryForm from "@/components/AddDeliveryForm";
 
 interface Props {

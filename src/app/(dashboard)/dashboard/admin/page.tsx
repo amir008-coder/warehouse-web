@@ -7,8 +7,6 @@ import Link from "next/link";
 import {
   Database,
   Users,
-  Download,
-  Upload,
   Shield,
   Settings,
   HardDrive,
@@ -17,7 +15,7 @@ import BackupRestore from "@/components/BackupRestore";
 
 export default async function AdminPage() {
   const session = await getServerSession(authOptions);
-  if (!session || (session.user as any).role !== "ADMIN") {
+  if (!session || session.user.role !== "ADMIN") {
     redirect("/dashboard");
   }
 

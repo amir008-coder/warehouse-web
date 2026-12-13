@@ -1,5 +1,4 @@
-// @ts-ignore
-import jalaali from "jalaali-js";
+import * as jalaali from "jalaali-js";
 
 export function toShamsi(dateStr: string | Date): string {
   try {

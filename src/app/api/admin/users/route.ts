@@ -6,7 +6,7 @@ import bcrypt from "bcryptjs";
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
-  if (!session || (session.user as any).role !== "ADMIN") {
+  if (!session || session.user.role !== "ADMIN") {
     return NextResponse.json({ error: "دسترسی غیرمجاز" }, { status: 403 });
   }
 
@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   const session = await getServerSession(authOptions);
-  if (!session || (session.user as any).role !== "ADMIN") {
+  if (!session || session.user.role !== "ADMIN") {
     return NextResponse.json({ error: "دسترسی غیرمجاز" }, { status: 403 });
   }
 
@@ -86,7 +86,7 @@ export async function DELETE(req: NextRequest) {
     }
 
     // Prevent deleting yourself
-    if (id === (session.user as any).id) {
+    if (id === session.user.id) {
       return NextResponse.json(
         { error: "نمی‌توانید حساب خودتان را حذف کنید" },
         { status: 400 }

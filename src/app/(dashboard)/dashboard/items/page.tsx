@@ -1,8 +1,9 @@
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { formatNumber } from "@/lib/utils";
 import { toShamsi } from "@/lib/persian-date";
 import Link from "next/link";
-import { Plus, Search } from "lucide-react";
+import { Plus } from "lucide-react";
 import ItemsSearch from "@/components/ItemsSearch";
 
 interface Props {
@@ -16,7 +17,7 @@ export default async function ItemsPage({ searchParams }: Props) {
   const page = Math.max(1, parseInt(params.page || "1"));
   const pageSize = 20;
 
-  const where: any = {};
+  const where: Prisma.WarehouseItemWhereInput = {};
 
   if (status === "active") where.remainingQuantity = { gt: 0 };
   if (status === "archived") where.remainingQuantity = { lte: 0 };

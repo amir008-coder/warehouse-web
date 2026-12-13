@@ -7,7 +7,7 @@ import DeleteUserButton from "@/components/DeleteUserButton";
 
 export default async function UsersPage() {
   const session = await getServerSession(authOptions);
-  if (!session || (session.user as any).role !== "ADMIN") {
+  if (!session || session.user.role !== "ADMIN") {
     redirect("/dashboard");
   }
 
@@ -15,7 +15,7 @@ export default async function UsersPage() {
     orderBy: { createdAt: "desc" },
   });
 
-  const currentUserId = (session.user as any).id;
+  const currentUserId = session.user.id;
 
   return (
     <div className="space-y-6">

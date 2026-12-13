@@ -3,6 +3,10 @@
 import { useState, useRef } from "react";
 import { Download, Upload, Loader2, CheckCircle, AlertCircle } from "lucide-react";
 
+function getErrorMessage(error: unknown, fallback: string): string {
+  return error instanceof Error ? error.message : fallback;
+}
+
 export default function BackupRestore() {
   const [loadingBackup, setLoadingBackup] = useState(false);
   const [loadingRestore, setLoadingRestore] = useState(false);
@@ -31,8 +35,8 @@ export default function BackupRestore() {
       window.URL.revokeObjectURL(url);
 
       setMessage({ type: "success", text: "پشتیبان با موفقیت دانلود شد" });
-    } catch (err: any) {
-      setMessage({ type: "error", text: err.message || "خطا در تهیه پشتیبان" });
+    } catch (err: unknown) {
+      setMessage({ type: "error", text: getErrorMessage(err, "خطا در تهیه پشتیبان") });
     } finally {
       setLoadingBackup(false);
     }
@@ -80,8 +84,8 @@ export default function BackupRestore() {
 
       // Refresh after short delay
       setTimeout(() => window.location.reload(), 1500);
-    } catch (err: any) {
-      setMessage({ type: "error", text: err.message || "فایل نامعتبر است" });
+    } catch (err: unknown) {
+      setMessage({ type: "error", text: getErrorMessage(err, "فایل نامعتبر است") });
     } finally {
       setLoadingRestore(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
