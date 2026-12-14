@@ -1,0 +1,48 @@
+import { redirect } from "next/navigation";
+import { getCurrentAccess } from "@/lib/access";
+import { prisma } from "@/lib/prisma";
+import { writeAuditLog } from "@/lib/audit";
+import OnlineUsersClient from "@/components/admin/OnlineUsersClient";
+import { Users } from "lucide-react";
+
+export const dynamic = "force-dynamic";
+
+export default async function OnlineUsersPage() {
+  const access = await getCurrentAccess();
+  if (!access) redirect("/login");
+  if (!access.permissions.includes("online.view")) redirect("/dashboard/no-access");
+
+  const users = await prisma.user.findMany({
+    where: { isActive: true },
+    orderBy: [{ lastSeenAt: "desc" }, { name: "asc" }],
+    select: {
+      id: true, username: true, name: true, role: true, lastSeenAt: true,
+      auditLogs: { where: { action: { notIn: ["VIEW_ONLINE_USERS", "VIEW_ACTIVITY_LOG"] } }, orderBy: { createdAt: "desc" }, take: 1, select: { action: true, createdAt: true } },
+    },
+  });
+  const now = Date.now();
+  const actionLabels: Record<string, string> = { LOGIN_SUCCESS: "ورود موفق", LOGOUT: "خروج از سامانه", LOGIN_FAILED: "ورود ناموفق", VIEW_ONLINE_USERS: "مشاهده کاربران آنلاین", VIEW_ACTIVITY_LOG: "مشاهده گزارش فعالیت", CREATE_ITEM: "ثبت درخواست", UPDATE_ITEM: "ویرایش درخواست",
+  DELETE_ITEM: "حذف درخواست", DELIVER: "ثبت تحویل", CREATE_USER: "ایجاد کاربر", UPDATE_USER: "ویرایش کاربر", UPDATE_USER_PERMISSIONS: "تغییر دسترسی", CHANGE_PASSWORD: "تغییر رمز عبور", ACTIVATE_USER: "فعال‌سازی کاربر", DEACTIVATE_USER: "غیرفعال‌سازی کاربر", CHANGE_ROLE: "تغییر نقش کاربر", BACKUP: "تهیه پشتیبان", RESTORE: "بازیابی پشتیبان" };
+  const initialUsers = users.map((user) => {
+    const latest = user.auditLogs[0];
+    return {
+      id: user.id, username: user.username, name: user.name, role: user.role,
+      lastSeenAt: user.lastSeenAt?.toISOString() ?? null,
+      online: Boolean(user.lastSeenAt && now - user.lastSeenAt.getTime() <= 90_000),
+      lastAction: latest ? actionLabels[latest.action] || latest.action : null,
+      lastActionAt: latest?.createdAt.toISOString() ?? null,
+    };
+  });
+
+  await writeAuditLog({ userId: access.user.id, action: "VIEW_ONLINE_USERS", entityType: "User", details: { activeUsers: users.length } });
+
+  return (
+    <div className="page-stack">
+      <header className="page-heading">
+        <div className="page-heading-icon"><Users /></div>
+        <div><h1>نظارت بر کاربران</h1><p>وضعیت حضور، آخرین فعالیت و اقدامات ثبت‌شده کاربران سامانه</p></div>
+      </header>
+      <OnlineUsersClient initialUsers={initialUsers} canViewAudit={access.permissions.includes("audit.view")} />
+    </div>
+  );
+}

@@ -1,16 +1,27 @@
+/**
+ * Safe seed script.
+ * - Does NOT force weak passwords on existing users
+ * - Only creates sample data if tables are empty
+ * - Prefer using bootstrap:admin for the first Super Admin
+ */
 
 import { PrismaClient } from "@prisma/client";
 import { PrismaLibSQL } from "@prisma/adapter-libsql";
 import { createRequire } from "node:module";
-import bcrypt from "bcryptjs";
 
 const require = createRequire(import.meta.url);
-
 const { loadEnvConfig } = require("@next/env") as {
   loadEnvConfig: (directory: string) => unknown;
 };
 
 loadEnvConfig(process.cwd());
+
+if (process.env.NODE_ENV === "production" || process.env.VERCEL === "1") {
+  throw new Error("Seed script is disabled in production. Use the one-time bootstrap:admin command for the first administrator.");
+}
+if (process.env.ALLOW_SAMPLE_SEED !== "1") {
+  throw new Error("Seed can insert sample records. Set ALLOW_SAMPLE_SEED=1 explicitly in a disposable development database to continue.");
+}
 
 const tursoUrl = process.env.TURSO_DATABASE_URL;
 const tursoAuthToken = process.env.TURSO_AUTH_TOKEN;
@@ -25,44 +36,18 @@ const adapter = new PrismaLibSQL({ url: tursoUrl, authToken: tursoAuthToken });
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
-  console.log("🌱 Seeding database...");
+  console.log("🌱 Seeding database (safe mode)...");
 
-  // Create admin user
-  const hashedPassword = await bcrypt.hash("admin123", 10);
-  
-  await prisma.user.upsert({
-    where: { username: "admin" },
-    update: {},
-    create: {
-      username: "admin",
-      password: hashedPassword,
-      name: "مدیر سیستم",
-      role: "ADMIN",
-    },
-  });
+  const userCount = await prisma.user.count();
+  console.log(userCount > 0
+    ? `ℹ️  ${userCount} user(s) already exist. User accounts are never seeded.`
+    : "ℹ️  No user account is created by seed. Use npm run bootstrap:admin for the first administrator.");
 
-  // Create a normal user
-  const userPass = await bcrypt.hash("user123", 10);
-  await prisma.user.upsert({
-    where: { username: "user1" },
-    update: {},
-    create: {
-      username: "user1",
-      password: userPass,
-      name: "کاربر نمونه",
-      role: "USER",
-    },
-  });
-
-  console.log("✅ Users created:");
-  console.log("   admin / admin123  (ADMIN)");
-  console.log("   user1 / user123   (USER)");
-
-  // Sample items if empty
+  // Sample items only if empty
   const count = await prisma.warehouseItem.count();
   if (count === 0) {
     console.log("📦 Adding sample warehouse items...");
-    
+
     const samples = [
       {
         requestDate: "2024-02-10",
@@ -89,18 +74,18 @@ async function main() {
       {
         requestDate: "2023-02-02",
         requestNumber: "REQ-1401-000003",
-        itemType: "زانویی",
+        itemType: "سیم‌کشی",
         itemCode: "ITM-8405-E",
         requestedQuantity: 251,
         deliveredQuantity: 251,
         remainingQuantity: 0,
         orderNumber: "ORD-1401-04995",
-        unit: "دست",
+        unit: "متر",
       },
       {
         requestDate: "2024-07-25",
         requestNumber: "REQ-1403-000005",
-        itemType: "پیچ یدکی",
+        itemType: "لوله پلی‌اتیلن",
         itemCode: "ITM-8134-E",
         requestedQuantity: 50,
         deliveredQuantity: 20,
@@ -123,7 +108,7 @@ async function main() {
 
     for (const s of samples) {
       const item = await prisma.warehouseItem.create({ data: s });
-      
+
       if (s.deliveredQuantity > 0) {
         await prisma.delivery.create({
           data: {

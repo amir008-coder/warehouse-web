@@ -26,3 +26,19 @@ export function toGregorian(shamsi: string): string {
 export function todayShamsi(): string {
   return toShamsi(new Date());
 }
+
+export function formatPersianDateTime(date: Date | string | null | undefined): string {
+  if (!date) return "—";
+  try {
+    const d = typeof date === "string" ? new Date(date) : date;
+    if (isNaN(d.getTime())) return "—";
+    const { jy, jm, jd } = jalaali.toJalaali(d);
+    const time = d.toLocaleTimeString("fa-IR", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    return `${jy}/${String(jm).padStart(2, "0")}/${String(jd).padStart(2, "0")} – ${time}`;
+  } catch {
+    return "—";
+  }
+}

@@ -1,22 +1,20 @@
-import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
-import { authOptions } from "@/lib/auth";
 import Sidebar from "@/components/Sidebar";
+import PresenceHeartbeat from "@/components/PresenceHeartbeat";
+import { getCurrentAccess } from "@/lib/access";
 
-export default async function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const session = await getServerSession(authOptions);
-  if (!session) {
-    redirect("/login");
-  }
+export const dynamic = "force-dynamic";
+
+export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const access = await getCurrentAccess();
+  if (!access) redirect("/login");
+  if (access.user.mustChangePassword) redirect("/change-password");
 
   return (
-    <div className="min-h-screen flex">
-      <Sidebar user={session.user} />
-      <main className="flex-1 p-6 overflow-auto">{children}</main>
+    <div className="app-shell min-h-screen flex">
+      <PresenceHeartbeat />
+      <Sidebar user={access.user} permissions={access.permissions} />
+      <main className="main-content flex-1 min-w-0 p-6">{children}</main>
     </div>
   );
 }

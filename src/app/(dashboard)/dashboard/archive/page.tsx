@@ -2,8 +2,15 @@ import { prisma } from "@/lib/prisma";
 import { formatNumber } from "@/lib/utils";
 import { toShamsi } from "@/lib/persian-date";
 import Link from "next/link";
+import { getCurrentAccess } from "@/lib/access";
+import { redirect } from "next/navigation";
+import { Archive } from "lucide-react";
 
 export default async function ArchivePage() {
+  const access = await getCurrentAccess();
+  if (!access) redirect("/login");
+  if (!access.permissions.includes("archive.view")) redirect("/dashboard/no-access");
+  const canViewItems = access.permissions.includes("items.view");
   const items = await prisma.warehouseItem.findMany({
     where: { remainingQuantity: { lte: 0 } },
     orderBy: { id: "desc" },
@@ -11,38 +18,31 @@ export default async function ArchivePage() {
   });
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">بایگانی</h1>
-        <p className="text-[#7f8c8d] mt-1">
-          درخواست‌هایی که مانده آن‌ها صفر شده است
-        </p>
-      </div>
+    <div className="page-stack">
+      <header className="page-heading"><div className="page-heading-icon"><Archive /></div><div><h1>بایگانی</h1><p>درخواست‌هایی که مانده آن‌ها صفر شده است</p></div></header>
 
-      <div className="neu overflow-hidden">
+      <section className="surface-card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-[#d8dee9]">
+          <table className="data-table w-full text-sm">
+            <thead>
               <tr>
-                <th className="py-3 px-4 text-right font-medium">شماره درخواست</th>
-                <th className="py-3 px-4 text-right font-medium">تاریخ</th>
-                <th className="py-3 px-4 text-right font-medium">نوع کالا</th>
-                <th className="py-3 px-4 text-right font-medium">کد کالا</th>
-                <th className="py-3 px-4 text-right font-medium">مقدار کل</th>
+                <th>شماره درخواست</th>
+                <th>تاریخ</th>
+                <th>نوع کالا</th>
+                <th>کد کالا</th>
+                <th>مقدار کل</th>
               </tr>
             </thead>
             <tbody>
               {items.map((item) => (
-                <tr key={item.id} className="border-b border-[#e0e5ec] hover:bg-[#e8edf3]">
-                  <td className="py-3 px-4">
-                    <Link href={`/dashboard/items/${item.id}`} className="text-[#4a90d9] hover:underline">
-                      {item.requestNumber}
-                    </Link>
+                <tr key={item.id}>
+                  <td>
+                    {canViewItems ? <Link href={`/dashboard/items/${item.id}`} className="text-blue-700 hover:underline">{item.requestNumber}</Link> : item.requestNumber}
                   </td>
-                  <td className="py-3 px-4">{toShamsi(item.requestDate)}</td>
-                  <td className="py-3 px-4">{item.itemType}</td>
-                  <td className="py-3 px-4 font-mono text-xs" dir="ltr">{item.itemCode}</td>
-                  <td className="py-3 px-4">
+                  <td >{toShamsi(item.requestDate)}</td>
+                  <td >{item.itemType}</td>
+                  <td className="font-mono text-xs" dir="ltr">{item.itemCode}</td>
+                  <td >
                     {formatNumber(item.requestedQuantity)} {item.unit}
                   </td>
                 </tr>
@@ -57,7 +57,7 @@ export default async function ArchivePage() {
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

@@ -4,6 +4,7 @@ declare module "next-auth" {
   interface User {
     role?: string;
     username?: string;
+    mustChangePassword?: boolean;
   }
 
   interface Session {
@@ -14,6 +15,7 @@ declare module "next-auth" {
       image?: string | null;
       role?: string;
       username?: string;
+      mustChangePassword?: boolean;
     };
   }
 }
@@ -22,5 +24,6 @@ declare module "next-auth/jwt" {
   interface JWT {
     role?: string;
     username?: string;
+    mustChangePassword?: boolean;
   }
 }

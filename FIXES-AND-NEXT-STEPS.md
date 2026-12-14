@@ -1,35 +1,23 @@
-# Warehouse Web – Build fixes
+# وضعیت نسخه مدیریتی
 
-This archive contains source-level fixes for the ESLint/TypeScript build errors.
+این نسخه تغییرات زیر را در سورس اعمال می‌کند:
 
-## Changes made
+- رابط کاربری روشن، حرفه‌ای و واکنش‌گرا با Sidebar سازمانی
+- حضور آنلاین با heartbeat هر ۳۰ ثانیه و پنجره تشخیص آنلاین ۹۰ ثانیه
+- نمایش آخرین فعالیت عملیاتی هر کاربر
+- ثبت Audit برای ورود/خروج، ایجاد و ویرایش درخواست، ثبت تحویل، ساخت و غیرفعال‌سازی کاربر، تغییر نقش و مجوز، پشتیبان‌گیری و بازیابی
+- نقش‌های پایه و مجوزهای اختصاصی per-user، با اعتبارسنجی سمت سرور
+- غیرفعال‌سازی حساب به‌جای حذف فیزیکی و حفظ سوابق کاربر
+- اعتبارسنجی بهتر ورودی‌ها و بازیابی پشتیبان به‌صورت تراکنشی
+- مهاجرت افزایشی کامل: ستون‌های امنیتی User، جدول AuditLog و ایندکس‌ها؛ همراه کنترل تعداد رکوردهای موجود
 
-- Replaced the deprecated `next lint` script with `eslint .`.
-- Replaced explicit `any` casts for NextAuth role/user fields with the project's existing NextAuth module types.
-- Typed the warehouse-item Prisma filter with `Prisma.WarehouseItemWhereInput`.
-- Changed `catch` parameters in `BackupRestore` from `any` to `unknown` and added safe error-message extraction.
-- Removed unused imports reported by the production build.
-- Removed the obsolete `@ts-ignore` from the Jalaali date helper and switched to a namespace import, using the existing `@types/jalaali-js` package.
-- Added `.env.example` with placeholders only.
-- Updated `.gitignore` to keep `.env` files and local SQLite database files out of commits, while allowing `.env.example`.
+## قبل از انتشار
 
-## Local setup
+1. از دیتابیس هدف Turso backup بگیرید.
+2. نام دیتابیس هدف را از روی Host متغیر `TURSO_DATABASE_URL` کنترل کنید؛ توکن را نمایش ندهید.
+3. پس از تأیید میزبان، `set CONFIRM_TURSO_HOST=...` و سپس `npm run db:turso:migrate-admin-schema` را اجرا کنید.
+4. `npx prisma generate`، سپس `npm run lint` و `npm run build` را اجرا کنید.
+5. ورود، ایجاد کاربر، تنظیم مجوز، heartbeat آنلاین، ثبت درخواست و ثبت تحویل را در محیط آزمایشی تست کنید.
+6. فقط پس از موفقیت تست‌ها روی همان مخزن و همان پروژه Vercel منتشر کنید.
 
-1. Run `npm ci`.
-2. Copy `.env.example` to `.env` and set values for local development.
-3. For local SQLite development only, set `DATABASE_URL="file:./dev.db"`.
-4. Set a fresh random `NEXTAUTH_SECRET` and `NEXTAUTH_URL="http://localhost:3000"`.
-5. Run `npm run db:push`, then `npm run db:seed` if you need the sample accounts/data.
-6. Run `npm run lint` and `npm run build`.
-
-## Important deployment limitation
-
-This source still uses SQLite in `prisma/schema.prisma` and creates a plain `PrismaClient` in `src/lib/prisma.ts`. The `@prisma/adapter-libsql` and `@libsql/client` packages are present, but the adapter is not wired into the Prisma client. The uploaded project also had Prisma CLI/Client 5.22.0 alongside `@prisma/adapter-libsql` 7.10.1. Therefore this archive is **not yet a completed Turso/Vercel database migration**. Do not treat a successful build as proof that production database writes will persist on Vercel. Before production deployment, align all Prisma packages to a compatible version and implement/test the libSQL adapter configuration against Turso.
-
-## Sensitive/local files intentionally excluded
-
-The supplied ZIP contained a `.env` file and `prisma/dev.db`. They are intentionally not included in this cleaned source archive. Keep your own local copies secure. If the uploaded `.env` contained a real `NEXTAUTH_SECRET`, rotate it before production use. Local database contents must be backed up separately before replacing your working folder.
-
-## Default seed credentials
-
-The seed script creates `admin / admin123` and `user1 / user123` when those accounts do not already exist. Change these credentials before making the application publicly accessible.
+محدوده این نسخه، بهبود پنل مدیریت و کنترل کاربران سامانه فعلی است. تمام ماژول‌های Full WMS از جمله چندانباره، مکان‌یابی قفسه، خرید و تأمین‌کننده، بارکد و دفتر موجودی هنوز پروژه‌های توسعه جداگانه هستند.

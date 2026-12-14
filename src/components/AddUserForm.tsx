@@ -2,124 +2,51 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { Loader2, UserPlus } from "lucide-react";
+import { ASSIGNABLE_ROLES, ROLE_LABELS } from "@/lib/permissions";
 
-export default function AddUserForm() {
+export default function AddUserForm({ canManageRoles, isSuperAdmin }: { canManageRoles: boolean; isSuperAdmin: boolean }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [form, setForm] = useState({
-    username: "",
-    password: "",
-    name: "",
-    role: "USER",
-  });
+  const [form, setForm] = useState({ username: "", password: "", name: "", role: "REQUESTER" });
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
-
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault(); setError(""); setLoading(true);
     try {
-      const res = await fetch("/api/admin/users", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+      const response = await fetch("/api/admin/users", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form),
       });
-
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "خطا در ایجاد کاربر");
-        return;
-      }
-
-      setForm({ username: "", password: "", name: "", role: "USER" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "ایجاد کاربر ناموفق بود");
+      setForm({ username: "", password: "", name: "", role: "REQUESTER" });
       router.refresh();
-    } catch {
-      setError("خطا در برقراری ارتباط");
-    } finally {
-      setLoading(false);
-    }
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "خطای ارتباط با سرور");
+    } finally { setLoading(false); }
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm mb-1.5">نام کامل *</label>
-          <input
-            name="name"
-            value={form.name}
-            onChange={handleChange}
-            className="neu-input"
-            required
-            placeholder="مثلاً علی رضایی"
-          />
-        </div>
-        <div>
-          <label className="block text-sm mb-1.5">نام کاربری *</label>
-          <input
-            name="username"
-            value={form.username}
-            onChange={handleChange}
-            className="neu-input"
-            required
-            placeholder="username"
-            dir="ltr"
-          />
-        </div>
-        <div>
-          <label className="block text-sm mb-1.5">رمز عبور *</label>
-          <input
-            name="password"
-            type="password"
-            value={form.password}
-            onChange={handleChange}
-            className="neu-input"
-            required
-            minLength={4}
-            placeholder="حداقل ۴ کاراکتر"
-            dir="ltr"
-          />
-        </div>
-        <div>
-          <label className="block text-sm mb-1.5">نقش *</label>
-          <select
-            name="role"
-            value={form.role}
-            onChange={handleChange}
-            className="neu-input"
-          >
-            <option value="USER">کاربر عادی</option>
-            <option value="ADMIN">مدیر سیستم</option>
+        <label className="field-label">نام و نام خانوادگی
+          <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="neu-input mt-2" required minLength={2} maxLength={80} placeholder="مثلاً علی رضایی" />
+        </label>
+        <label className="field-label">نام کاربری
+          <input value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} className="neu-input mt-2" required minLength={3} maxLength={32} dir="ltr" placeholder="username" />
+        </label>
+        <label className="field-label">رمز اولیه (حداقل ۱۰ کاراکتر؛ تغییر اجباری در ورود اول)
+          <input value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="neu-input mt-2" type="password" required minLength={10} dir="ltr" autoComplete="new-password" />
+        </label>
+        <label className="field-label">نقش پایه
+          <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} className="neu-input mt-2">
+            {ASSIGNABLE_ROLES.filter((role) => role !== "ADMIN" || isSuperAdmin).filter((role) => canManageRoles || role === "REQUESTER").map((role) => <option key={role} value={role}>{ROLE_LABELS[role]}</option>)}
           </select>
-        </div>
+        </label>
       </div>
-
-      {error && (
-        <p className="text-sm text-[#e74c3c] text-center">{error}</p>
-      )}
-
-      <button
-        type="submit"
-        disabled={loading}
-        className="neu-btn-primary px-6 py-2.5 flex items-center gap-2"
-      >
-        {loading ? (
-          <>
-            <Loader2 className="w-4 h-4 animate-spin" />
-            در حال ایجاد...
-          </>
-        ) : (
-          "ایجاد کاربر"
-        )}
-      </button>
+      {error && <div className="notice notice-error">{error}</div>}
+      <button type="submit" disabled={loading} className="btn-primary">{loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />} ایجاد حساب کاربری</button>
+      <p className="text-xs text-slate-500">{canManageRoles ? (isSuperAdmin ? "پس از ایجاد حساب، نقش پایه و مجوزهای اختصاصی آن را از بخش «نقش و دسترسی‌ها» تنظیم کنید." : "مدیر سیستم می‌تواند نقش‌های عادی را تعیین کند؛ ایجاد مدیر سیستم فقط در اختیار مدیر ارشد است.") : "حساب جدید با نقش درخواست‌کننده ساخته می‌شود؛ برای نقش یا دسترسی‌های دیگر با مدیر سیستم تماس بگیرید."}</p>
     </form>
   );
 }

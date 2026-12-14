@@ -7,29 +7,73 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// =========================
+// Users & Security
+// =========================
+
 model User {
-  id        String   @id @default(cuid())
-  username  String   @unique
-  password  String
-  name      String
-  role      String   @default("USER") // ADMIN | USER
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                  String     @id @default(cuid())
+  username            String     @unique
+  password            String
+  name                String
+  // SUPER_ADMIN | ADMIN | MANAGER | OPERATOR | REQUESTER | AUDITOR
+  role                String     @default("REQUESTER")
+  // JSON array of custom permission keys; the literal JSON null means inherit role defaults.
+  permissions         String     @default("null")
+  isActive            Boolean    @default(true)
+  mustChangePassword  Boolean    @default(false)
+  lastSeenAt          DateTime?
+  failedLoginAttempts Int        @default(0)
+  lockedUntil         DateTime?
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  auditLogs           AuditLog[]
+
+  @@index([role])
+  @@index([lastSeenAt])
+  @@index([isActive])
 }
 
+// =========================
+// Audit / Activity Log
+// =========================
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action      String   // LOGIN_SUCCESS, LOGIN_FAILED, LOGOUT, CREATE_ITEM, UPDATE_ITEM, DELIVER, CHANGE_ROLE, ...
+  entityType  String?  // User, WarehouseItem, Delivery, System
+  entityId    String?
+  details     String?  // JSON string for extra info
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+  @@index([entityType, entityId])
+}
+
+// =========================
+// Existing models (kept intact)
+// =========================
+
 model WarehouseItem {
-  id                 Int       @id @default(autoincrement())
+  id                 Int        @id @default(autoincrement())
   requestDate        String
   requestNumber      String
   itemType           String
   itemCode           String
   requestedQuantity  Int
-  deliveredQuantity  Int       @default(0)
+  deliveredQuantity  Int        @default(0)
   remainingQuantity  Int
   orderNumber        String
-  unit               String    @default("عدد")
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
+  unit               String     @default("عدد")
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
   deliveries         Delivery[]
 
   @@index([requestNumber])

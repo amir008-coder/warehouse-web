@@ -4,98 +4,85 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import {
-  LayoutDashboard,
-  Package,
-  Archive,
-  BarChart3,
-  Users,
-  LogOut,
-  Plus,
-  Shield,
+  Activity, Archive, BarChart3, Boxes, Circle, ClipboardList, LayoutDashboard,
+  LogOut, Plus, Settings2, Users, UserCog,
 } from "lucide-react";
+import { ROLE_LABELS, type PermissionKey } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
 interface SidebarProps {
-  user: {
-    name?: string | null;
-    role?: string;
-    username?: string;
-  };
+  user: { id: string; name: string; role: string; username: string };
+  permissions: PermissionKey[];
 }
 
-const menuItems = [
-  { href: "/dashboard", label: "داشبورد", icon: LayoutDashboard },
-  { href: "/dashboard/items", label: "درخواست‌ها", icon: Package },
-  { href: "/dashboard/archive", label: "بایگانی", icon: Archive },
-  { href: "/dashboard/stats", label: "آمار مصرف", icon: BarChart3 },
-  { href: "/dashboard/admin", label: "پنل ادمین", icon: Shield, adminOnly: true },
-  { href: "/dashboard/users", label: "کاربران", icon: Users, adminOnly: true },
-];
+const menuSections = [
+  {
+    label: "فضای کاری",
+    items: [
+      { href: "/dashboard", label: "داشبورد", icon: LayoutDashboard, permission: "dashboard.view" },
+      { href: "/dashboard/items", label: "درخواست‌های کالا", icon: ClipboardList, permission: "items.view" },
+      { href: "/dashboard/archive", label: "بایگانی", icon: Archive, permission: "archive.view" },
+      { href: "/dashboard/stats", label: "آمار و گزارش‌ها", icon: BarChart3, permission: "stats.view" },
+    ],
+  },
+  {
+    label: "مدیریت سیستم",
+    items: [
+      { href: "/dashboard/users", label: "مدیریت کاربران", icon: Users, permission: "users.view" },
+      { href: "/dashboard/admin/permissions", label: "نقش و دسترسی‌ها", icon: UserCog, permission: "permissions.manage" },
+      { href: "/dashboard/admin/online", label: "کاربران آنلاین", icon: Circle, permission: "online.view" },
+      { href: "/dashboard/admin/activity", label: "گزارش فعالیت‌ها", icon: Activity, permission: "audit.view" },
+      { href: "/dashboard/admin", label: "تنظیمات و پشتیبان", icon: Settings2, permission: "admin.view" },
+    ],
+  },
+] as const;
 
-export default function Sidebar({ user }: SidebarProps) {
+export default function Sidebar({ user, permissions }: SidebarProps) {
   const pathname = usePathname();
-  const isAdmin = user.role === "ADMIN";
+  const canCreate = permissions.includes("items.create");
+  const isPrivileged = user.role === "SUPER_ADMIN" || user.role === "ADMIN";
 
   return (
-    <aside className="w-64 neu m-4 p-4 flex flex-col h-[calc(100vh-2rem)] sticky top-4">
-      <div className="mb-8 text-center">
-        <div className="neu-sm inline-flex p-3 mb-3">
-          <Package className="w-8 h-8 text-[#4a90d9]" />
-        </div>
-        <h2 className="font-bold text-lg">مدیریت انبار</h2>
-        <p className="text-xs text-[#7f8c8d] mt-1">{user.name}</p>
-        <span
-          className={cn(
-            "inline-block mt-2 text-xs px-3 py-1 rounded-full",
-            isAdmin ? "bg-blue-100 text-blue-700" : "bg-gray-100 text-gray-600"
-          )}
-        >
-          {isAdmin ? "مدیر سیستم" : "کاربر"}
-        </span>
+    <aside className="sidebar">
+      <div className="sidebar-brand">
+        <div className="brand-mark"><Boxes className="h-6 w-6" /></div>
+        <div className="min-w-0"><h2>مدیریت انبار</h2><p>Warehouse Workspace</p></div>
       </div>
 
-      <nav className="flex-1 space-y-2">
-        {menuItems
-          .filter((item) => !item.adminOnly || isAdmin)
-          .map((item) => {
-            const Icon = item.icon;
-            const active =
-              pathname === item.href ||
-              (item.href !== "/dashboard" && pathname.startsWith(item.href));
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "flex items-center gap-3 px-4 py-3 rounded-xl transition-all",
-                  active
-                    ? "neu-inset text-[#4a90d9] font-medium"
-                    : "hover:neu-sm text-[#2c3e50]"
-                )}
-              >
-                <Icon className="w-5 h-5" />
-                {item.label}
-              </Link>
-            );
-          })}
+      <div className="sidebar-user">
+        <div className="user-avatar"><span>{(user.name || "ک").slice(0, 1)}</span></div>
+        <div className="min-w-0 flex-1"><p className="truncate font-semibold">{user.name}</p><p className="truncate text-xs text-slate-400" dir="ltr">{user.username}</p></div>
+        <span className={cn("sidebar-role", isPrivileged && "sidebar-role-admin")}>{ROLE_LABELS[user.role] || user.role}</span>
+      </div>
+
+      <nav className="sidebar-nav">
+        {menuSections.map((section) => {
+          const visibleItems = section.items.filter((item) => permissions.includes(item.permission as PermissionKey));
+          if (visibleItems.length === 0) return null;
+          return (
+            <section key={section.label} className="sidebar-nav-section">
+              <p className="sidebar-section-label">{section.label}</p>
+              {visibleItems.map((item) => {
+                const Icon = item.icon;
+                const active = item.href === "/dashboard" || item.href === "/dashboard/admin"
+                  ? pathname === item.href
+                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                return (
+                  <Link key={item.href} href={item.href} className={cn("sidebar-link", active && "sidebar-link-active")}>
+                    <Icon className="h-[18px] w-[18px]" /><span>{item.label}</span>
+                    {active && <span className="sidebar-active-mark" />}
+                  </Link>
+                );
+              })}
+            </section>
+          );
+        })}
       </nav>
 
-      <div className="space-y-2 mt-4">
-        <Link
-          href="/dashboard/items/new"
-          className="neu-btn-primary flex items-center justify-center gap-2 py-3 w-full"
-        >
-          <Plus className="w-5 h-5" />
-          درخواست جدید
-        </Link>
-
-        <button
-          onClick={() => signOut({ callbackUrl: "/login" })}
-          className="neu-btn flex items-center justify-center gap-2 py-3 w-full text-[#e74c3c]"
-        >
-          <LogOut className="w-5 h-5" />
-          خروج
-        </button>
+      <div className="sidebar-footer">
+        {canCreate && <Link href="/dashboard/items/new" className="btn-primary w-full"><Plus className="h-4 w-4" /> درخواست جدید</Link>}
+        <button onClick={() => signOut({ callbackUrl: "/login" })} className="sidebar-logout"><LogOut className="h-4 w-4" /> خروج از حساب</button>
+        <p className="sidebar-version">Warehouse Management · Secure Access</p>
       </div>
     </aside>
   );

@@ -1,58 +1,31 @@
-# Turso setup helper for warehouse-web
+# راه‌اندازی Turso برای سامانه مدیریت انبار
 
-This helper assumes the project uses Prisma ORM 6.19.3 with the matching `@prisma/adapter-libsql` 6.19.3, and that `.env` contains real `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` values. Never commit `.env` or paste tokens into chat.
-
-## 1. Copy files
-
-Copy `package.json`, `prisma/seed.ts`, and `scripts/turso-schema.mjs` into the project, preserving the folder structure. The package file adds two scripts: `db:turso:check` and `db:turso:apply`.
-
-## 2. Install and confirm matching versions
-
-```cmd
-npm install
-npm ls prisma @prisma/client @prisma/adapter-libsql
-```
-
-All three Prisma packages should resolve to 6.19.3.
-
-## 3. Generate SQL from the Prisma schema
-
-The project's schema uses the SQLite provider and `DATABASE_URL=file:./dev.db` for local Prisma CLI schema operations. Generate a SQL file; this does not apply anything to Turso:
-
-```cmd
-npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script > prisma\turso-init.sql
-```
-
-Inspect `prisma/turso-init.sql` before applying. It should contain CREATE TABLE statements for the project's Prisma models (`User`, `WarehouseItem`, and `Delivery`) plus indexes and constraints. It should not contain secrets.
-
-## 4. Check the remote database before changing it
+۱. در Turso دیتابیس موردنظر را انتخاب کنید و URL و Auth Token آن را دریافت کنید.
+۲. مقادیر `TURSO_DATABASE_URL` و `TURSO_AUTH_TOKEN` را در `.env` محلی قرار دهید. مقدارها را برای هیچ‌کس ارسال نکنید.
+۳. اتصال را بررسی کنید:
 
 ```cmd
 npm run db:turso:check
 ```
 
-This connects using the credentials from `.env` and lists non-system tables. If any tables are listed, stop and inspect them; do not initialize the schema blindly.
-
-## 5. Apply only to an empty database
-
-Only if the check reports that no application tables exist:
+۴. اگر دیتابیس جدول‌های فعلی برنامه را دارد، قبل از هر تغییری backup بگیرید و مهاجرت افزایشی کامل پنل مدیریتی را اجرا کنید؛ این مهاجرت ستون‌های امنیتی User و جدول AuditLog را ایجاد می‌کند:
 
 ```cmd
-npm run db:turso:apply
+set CONFIRM_TURSO_HOST=نام-میزبان-دیتابیس-تأییدشده
+npm run db:turso:migrate-admin-schema
+set CONFIRM_TURSO_HOST=
+npx prisma generate
 ```
 
-The script checks again and refuses to proceed if any non-system tables already exist. It applies the generated SQL using `@libsql/client`'s `executeMultiple`, so the Turso CLI is not required.
-
-## 6. Seed initial accounts and sample records
-
-Only after the schema has been created successfully:
+۵. مدیر اولیه را در صورت نیاز با اسکریپت امن بسازید:
 
 ```cmd
-npm run db:seed
+set BOOTSTRAP_USERNAME=your_admin_name
+set BOOTSTRAP_PASSWORD=Use_A_Long_Unique_Password
+set BOOTSTRAP_NAME=مدیر ارشد
+npm run bootstrap:admin
 ```
 
-The seed reads `.env`, connects directly to Turso, and creates the initial users if they do not already exist. Initial credentials are `admin / admin123` and `user1 / user123`; change both passwords immediately after first login. The upsert does not reset an existing user's password.
+۶. در Vercel متغیرهای `TURSO_DATABASE_URL`، `TURSO_AUTH_TOKEN`، `NEXTAUTH_SECRET` و `NEXTAUTH_URL` را در محیط Production تنظیم کنید.
 
-## 7. Deploy
-
-Ensure Vercel Production has `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, and `NEXTAUTH_SECRET`. Commit and push the source and lockfile, then redeploy. Do not upload `.env` or any local `.db` file.
+**مهم:** از حساب‌های پیش‌فرض قدیمی استفاده نکنید. دستور seed را روی Production اجرا نکنید. هیچ دستور `prisma migrate`، `prisma db push`، `prisma migrate reset` یا `db:turso:apply` را روی دیتابیس Remote فعلی اجرا نکنید. جزئیات بیشتر در `APPLY-INSTRUCTIONS.md` است.

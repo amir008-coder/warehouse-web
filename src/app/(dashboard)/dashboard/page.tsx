@@ -2,8 +2,10 @@ import { prisma } from "@/lib/prisma";
 import { formatNumber } from "@/lib/utils";
 import { Package, Archive, Truck, TrendingUp } from "lucide-react";
 import Link from "next/link";
+import { getCurrentAccess } from "@/lib/access";
+import { redirect } from "next/navigation";
 
-async function getStats() {
+async function getStats(includeRecent: boolean) {
   const [total, active, archived, deliveries] = await Promise.all([
     prisma.warehouseItem.count(),
     prisma.warehouseItem.count({ where: { remainingQuantity: { gt: 0 } } }),
@@ -11,17 +13,20 @@ async function getStats() {
     prisma.delivery.count(),
   ]);
 
-  const recent = await prisma.warehouseItem.findMany({
+  const recent = includeRecent ? await prisma.warehouseItem.findMany({
     take: 8,
     orderBy: { id: "desc" },
-    include: { _count: { select: { deliveries: true } } },
-  });
+  }) : [];
 
   return { total, active, archived, deliveries, recent };
 }
 
 export default async function DashboardPage() {
-  const stats = await getStats();
+  const access = await getCurrentAccess();
+  if (!access) redirect("/login");
+  if (!access.permissions.includes("dashboard.view")) redirect(access.permissions.includes("items.view") ? "/dashboard/items" : "/dashboard/no-access");
+  const canViewItems = access.permissions.includes("items.view");
+  const stats = await getStats(canViewItems);
 
   const cards = [
     {
@@ -29,58 +34,55 @@ export default async function DashboardPage() {
       value: stats.total,
       icon: Package,
       color: "text-[#4a90d9]",
-      href: "/dashboard/items",
+      href: access.permissions.includes("items.view") ? "/dashboard/items" : undefined,
     },
     {
       title: "فعال",
       value: stats.active,
       icon: TrendingUp,
       color: "text-[#2ecc71]",
-      href: "/dashboard/items?status=active",
+      href: access.permissions.includes("items.view") ? "/dashboard/items?status=active" : undefined,
     },
     {
       title: "بایگانی",
       value: stats.archived,
       icon: Archive,
       color: "text-[#f39c12]",
-      href: "/dashboard/archive",
+      href: access.permissions.includes("archive.view") ? "/dashboard/archive" : undefined,
     },
     {
       title: "کل تحویل‌ها",
       value: stats.deliveries,
       icon: Truck,
       color: "text-[#9b59b6]",
-      href: "/dashboard/stats",
+      href: access.permissions.includes("stats.view") ? "/dashboard/stats" : undefined,
     },
   ];
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">داشبورد</h1>
-        <p className="text-[#7f8c8d] mt-1">خلاصه وضعیت سامانه مدیریت انبار</p>
-      </div>
+      <header className="page-heading">
+        <div className="page-heading-icon"><Package /></div>
+        <div><h1>داشبورد مدیریت انبار</h1><p>خلاصه وضعیت درخواست‌ها، تحویل‌ها و فعالیت روزانه</p></div>
+      </header>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {cards.map((card) => {
           const Icon = card.icon;
-          return (
-            <Link key={card.title} href={card.href} className="neu p-5 hover:scale-[1.02] transition-transform">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-[#7f8c8d]">{card.title}</p>
-                  <p className="text-3xl font-bold mt-2">{formatNumber(card.value)}</p>
-                </div>
-                <div className="neu-sm p-3">
-                  <Icon className={`w-7 h-7 ${card.color}`} />
-                </div>
-              </div>
-            </Link>
-          );
+          const content = <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-[#7f8c8d]">{card.title}</p>
+              <p className="text-3xl font-bold mt-2">{formatNumber(card.value)}</p>
+            </div>
+            <div className="neu-sm p-3"><Icon className={`w-7 h-7 ${card.color}`} /></div>
+          </div>;
+          return card.href
+            ? <Link key={card.title} href={card.href} className="surface-card p-5 hover:-translate-y-0.5 transition-transform">{content}</Link>
+            : <div key={card.title} className="surface-card p-5">{content}</div>;
         })}
       </div>
 
-      <div className="neu p-6">
+      {canViewItems && <div className="surface-card p-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-bold">آخرین درخواست‌ها</h2>
           <Link href="/dashboard/items" className="text-sm text-[#4a90d9] hover:underline">
@@ -101,7 +103,7 @@ export default async function DashboardPage() {
             </thead>
             <tbody>
               {stats.recent.map((item) => (
-                <tr key={item.id} className="border-b border-[#e0e5ec] hover:bg-[#e8edf3]">
+                <tr key={item.id} className="border-b border-slate-100 hover:bg-slate-50">
                   <td className="py-3">
                     <Link href={`/dashboard/items/${item.id}`} className="text-[#4a90d9] hover:underline">
                       {item.requestNumber}
@@ -137,7 +139,7 @@ export default async function DashboardPage() {
             </tbody>
           </table>
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

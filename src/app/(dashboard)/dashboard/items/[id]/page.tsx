@@ -5,12 +5,19 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import AddDeliveryForm from "@/components/AddDeliveryForm";
+import { getCurrentAccess } from "@/lib/access";
+import { redirect } from "next/navigation";
+import EditItemForm from "@/components/items/EditItemForm";
+import DeleteItemButton from "@/components/items/DeleteItemButton";
 
 interface Props {
   params: Promise<{ id: string }>;
 }
 
 export default async function ItemDetailPage({ params }: Props) {
+  const access = await getCurrentAccess();
+  if (!access) redirect("/login");
+  if (!access.permissions.includes("items.view")) redirect("/dashboard/no-access");
   const { id } = await params;
   const itemId = parseInt(id);
   if (isNaN(itemId)) notFound();
@@ -122,12 +129,14 @@ export default async function ItemDetailPage({ params }: Props) {
           </div>
         </div>
 
-        <div>
-          {item.remainingQuantity > 0 ? (
+        <div className="space-y-5">
+          {access.permissions.includes("items.update") && <EditItemForm item={item} />}
+          {access.permissions.includes("items.delete") && item.deliveredQuantity === 0 && item.deliveries.length === 0 && <DeleteItemButton itemId={item.id} requestNumber={item.requestNumber} />}
+          {item.remainingQuantity > 0 && access.permissions.includes("items.deliver") ? (
             <AddDeliveryForm itemId={item.id} maxQuantity={item.remainingQuantity} unit={item.unit} />
           ) : (
             <div className="neu p-6 text-center text-[#7f8c8d]">
-              این درخواست تکمیل شده و امکان ثبت تحویل جدید وجود ندارد.
+              {item.remainingQuantity <= 0 ? "این درخواست تکمیل شده است." : "برای ثبت تحویل، دسترسی لازم را ندارید."}
             </div>
           )}
         </div>

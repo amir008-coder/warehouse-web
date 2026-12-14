@@ -2,55 +2,34 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Trash2, Loader2 } from "lucide-react";
+import { Ban, CheckCircle2, Loader2 } from "lucide-react";
 
-interface Props {
-  userId: string;
-  username: string;
-}
-
-export default function DeleteUserButton({ userId, username }: Props) {
+export default function DeleteUserButton({ userId, username, isActive }: { userId: string; username: string; isActive: boolean }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleDelete = async () => {
-    const confirmed = window.confirm(
-      `آیا از حذف کاربر «${username}» مطمئن هستید؟`
-    );
-    if (!confirmed) return;
-
-    setLoading(true);
+  const changeStatus = async () => {
+    if (isActive && !confirm(`حساب «${username}» غیرفعال شود؟ سوابق و گزارش فعالیت او حفظ می‌شود.`)) return;
+    setLoading(true); setError("");
     try {
-      const res = await fetch(`/api/admin/users?id=${userId}`, {
-        method: "DELETE",
+      const response = await fetch("/api/admin/users", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: userId, isActive: !isActive }),
       });
-
-      if (!res.ok) {
-        const data = await res.json();
-        alert(data.error || "خطا در حذف کاربر");
-        return;
-      }
-
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "تغییر وضعیت انجام نشد");
       router.refresh();
-    } catch {
-      alert("خطا در برقراری ارتباط");
-    } finally {
-      setLoading(false);
-    }
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "خطای ارتباط با سرور");
+    } finally { setLoading(false); }
   };
 
-  return (
-    <button
-      onClick={handleDelete}
-      disabled={loading}
-      className="text-[#e74c3c] hover:bg-red-50 p-1.5 rounded-lg transition-colors"
-      title="حذف کاربر"
-    >
-      {loading ? (
-        <Loader2 className="w-4 h-4 animate-spin" />
-      ) : (
-        <Trash2 className="w-4 h-4" />
-      )}
+  return <div className="space-y-1">
+    <button onClick={() => void changeStatus()} disabled={loading} className={`inline-flex items-center gap-1.5 text-xs font-semibold ${isActive ? "text-rose-600 hover:text-rose-800" : "text-emerald-700 hover:text-emerald-900"}`}>
+      {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : isActive ? <Ban className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
+      {isActive ? "غیرفعال‌سازی" : "فعال‌سازی"}
     </button>
-  );
+    {error && <p className="text-[10px] text-rose-600">{error}</p>}
+  </div>;
 }

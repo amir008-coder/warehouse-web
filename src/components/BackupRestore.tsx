@@ -7,7 +7,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
 }
 
-export default function BackupRestore() {
+export default function BackupRestore({ canBackup, canRestore }: { canBackup: boolean; canRestore: boolean }) {
   const [loadingBackup, setLoadingBackup] = useState(false);
   const [loadingRestore, setLoadingRestore] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -52,7 +52,7 @@ export default function BackupRestore() {
     }
 
     const confirmed = window.confirm(
-      "هشدار: بازیابی پشتیبان تمام داده‌های فعلی را جایگزین می‌کند.\nآیا مطمئن هستید؟"
+      "هشدار: بازیابی، درخواست‌ها و تحویل‌های فعلی را با اطلاعات فایل جایگزین می‌کند. حساب‌های کاربران و گزارش‌های امنیتی حفظ می‌شوند.\nآیا مطمئن هستید؟"
     );
     if (!confirmed) {
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -95,8 +95,7 @@ export default function BackupRestore() {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {/* Backup */}
-        <button
+        {canBackup && <button
           onClick={handleBackup}
           disabled={loadingBackup}
           className="neu-btn flex items-center justify-center gap-3 py-4 px-6 text-[#2c3e50]"
@@ -112,10 +111,9 @@ export default function BackupRestore() {
               دانلود پشتیبان
             </>
           )}
-        </button>
+        </button>}
 
-        {/* Restore */}
-        <label className="neu-btn flex items-center justify-center gap-3 py-4 px-6 text-[#2c3e50] cursor-pointer">
+        {canRestore && <label className="neu-btn flex items-center justify-center gap-3 py-4 px-6 text-[#2c3e50] cursor-pointer">
           {loadingRestore ? (
             <>
               <Loader2 className="w-5 h-5 animate-spin" />
@@ -135,7 +133,7 @@ export default function BackupRestore() {
             className="hidden"
             disabled={loadingRestore}
           />
-        </label>
+        </label>}
       </div>
 
       {message && (
@@ -154,8 +152,8 @@ export default function BackupRestore() {
       )}
 
       <div className="text-xs text-[#7f8c8d] space-y-1">
-        <p>• فایل پشتیبان به صورت JSON دانلود می‌شود و شامل تمام درخواست‌ها و تحویل‌هاست.</p>
-        <p>• بازیابی باعث جایگزینی کامل داده‌های فعلی می‌شود. قبل از بازیابی حتماً پشتیبان بگیرید.</p>
+        <p>• فایل پشتیبان JSON شامل درخواست‌ها، تحویل‌ها و اطلاعات غیرحساس حساب‌هاست؛ رمزهای عبور در آن ذخیره نمی‌شوند.</p>
+        {canRestore && <p>• بازیابی، درخواست‌ها و تحویل‌های فعلی را جایگزین می‌کند؛ حساب‌های کاربران و گزارش‌های امنیتی حفظ می‌شوند.</p>}
       </div>
     </div>
   );
