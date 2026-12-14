@@ -1,7 +1,28 @@
+
 import { PrismaClient } from "@prisma/client";
+import { PrismaLibSQL } from "@prisma/adapter-libsql";
+import { createRequire } from "node:module";
 import bcrypt from "bcryptjs";
 
-const prisma = new PrismaClient();
+const require = createRequire(import.meta.url);
+
+const { loadEnvConfig } = require("@next/env") as {
+  loadEnvConfig: (directory: string) => unknown;
+};
+
+loadEnvConfig(process.cwd());
+
+const tursoUrl = process.env.TURSO_DATABASE_URL;
+const tursoAuthToken = process.env.TURSO_AUTH_TOKEN;
+
+if (!tursoUrl || !tursoAuthToken) {
+  throw new Error(
+    "Seeding Turso requires TURSO_DATABASE_URL and TURSO_AUTH_TOKEN in your local .env file."
+  );
+}
+
+const adapter = new PrismaLibSQL({ url: tursoUrl, authToken: tursoAuthToken });
+const prisma = new PrismaClient({ adapter });
 
 async function main() {
   console.log("🌱 Seeding database...");
