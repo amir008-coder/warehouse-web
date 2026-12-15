@@ -29,3 +29,7 @@ npm run bootstrap:admin
 ۶. در Vercel متغیرهای `TURSO_DATABASE_URL`، `TURSO_AUTH_TOKEN`، `NEXTAUTH_SECRET` و `NEXTAUTH_URL` را در محیط Production تنظیم کنید.
 
 **مهم:** از حساب‌های پیش‌فرض قدیمی استفاده نکنید. دستور seed را روی Production اجرا نکنید. هیچ دستور `prisma migrate`، `prisma db push`، `prisma migrate reset` یا `db:turso:apply` را روی دیتابیس Remote فعلی اجرا نکنید. جزئیات بیشتر در `APPLY-INSTRUCTIONS.md` است.
+
+## مهاجرت تکمیلی دستیار هوشمند و درخواست منعطف
+
+پس از تهیه Export تازه و تطبیق Host، راهنمای `AI-AND-FLEXIBLE-REQUESTS-WINDOWS-CMD.md` را اجرا کنید. مهاجرت `db:turso:migrate-assistant-requests-presence` جدول `RequestHeader` و `PresenceSession` را می‌سازد و ستون `WarehouseItem.specifications` را در صورت نبودن اضافه می‌کند. ابتدا حتماً Dry Run را اجرا کنید. هیچ رمز، توکن یا فایل `.env` را ارسال یا Commit نکنید.

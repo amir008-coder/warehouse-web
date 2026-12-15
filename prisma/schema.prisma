@@ -29,6 +29,8 @@ model User {
   updatedAt           DateTime   @updatedAt
 
   auditLogs           AuditLog[]
+  requestHeaders      RequestHeader[]
+  presenceSessions    PresenceSession[]
 
   @@index([role])
   @@index([lastSeenAt])
@@ -74,6 +76,8 @@ model WarehouseItem {
   unit               String     @default("عدد")
   createdAt          DateTime   @default(now())
   updatedAt          DateTime   @updatedAt
+  description        String     @default("")
+  specifications     String     @default("[]")
   deliveries         Delivery[]
 
   @@index([requestNumber])
@@ -93,4 +97,94 @@ model Delivery {
 
   @@index([warehouseItemId])
   @@index([deliveryDate])
+}
+
+
+// Flexible request header; existing WarehouseItem rows remain the line-item records.
+model RequestHeader {
+  id            String         @id @default(cuid())
+  requestNumber String         @unique
+  orderNumber   String         @default("")
+  department    String         @default("")
+  requestedFor  String         @default("")
+  deliveryLocation String      @default("")
+  deliveryContact String       @default("")
+  costCenter    String         @default("")
+  purpose       String         @default("")
+  priority      String         @default("NORMAL")
+  neededByDate  String?
+  notes         String         @default("")
+  customFields  String         @default("[]")
+  status        String         @default("SUBMITTED")
+  submittedById String?
+  submittedBy   User?          @relation(fields: [submittedById], references: [id], onDelete: SetNull)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([submittedById, createdAt])
+  @@index([status, priority])
+  @@index([neededByDate])
+}
+
+// One row per browser tab/session. Online status is derived from unexpired heartbeats,
+// not from the user's last login timestamp.
+model PresenceSession {
+  id              String   @id
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt       DateTime @default(now())
+  lastHeartbeatAt DateTime @default(now())
+  expiresAt       DateTime
+  endedAt         DateTime?
+  userAgent       String?
+
+  @@index([userId, endedAt, expiresAt])
+  @@index([expiresAt])
+}
+
+// =========================
+// Inventory (WMS core)
+// =========================
+
+model Warehouse {
+  id        Int             @id @default(autoincrement())
+  code      String          @unique
+  name      String
+  address   String          @default("")
+  isActive  Boolean         @default(true)
+  createdAt DateTime        @default(now())
+  movements StockMovement[]
+}
+
+model Product {
+  id        Int             @id @default(autoincrement())
+  code      String          @unique
+  name      String
+  category  String          @default("")
+  unit      String          @default("عدد")
+  minStock  Int             @default(0)
+  isActive  Boolean         @default(true)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  movements StockMovement[]
+}
+
+// Stock ledger: balance = SUM(quantity). quantity is signed (+in / -out).
+// type: RECEIPT | ISSUE | ADJUST | TRANSFER_IN | TRANSFER_OUT
+model StockMovement {
+  id          Int       @id @default(autoincrement())
+  productId   Int
+  warehouseId Int
+  type        String
+  quantity    Int
+  reference   String    @default("")
+  note        String    @default("")
+  userId      String?
+  createdAt   DateTime  @default(now())
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Restrict)
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+
+  @@index([productId, warehouseId])
+  @@index([createdAt])
+  @@index([type])
 }

@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS "Warehouse" ("id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, "code" TEXT NOT NULL, "name" TEXT NOT NULL, "address" TEXT NOT NULL DEFAULT '', "isActive" BOOLEAN NOT NULL DEFAULT true, "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE UNIQUE INDEX IF NOT EXISTS "Warehouse_code_key" ON "Warehouse"("code");
+CREATE TABLE IF NOT EXISTS "Product" ("id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, "code" TEXT NOT NULL, "name" TEXT NOT NULL, "category" TEXT NOT NULL DEFAULT '', "unit" TEXT NOT NULL DEFAULT 'عدد', "minStock" INTEGER NOT NULL DEFAULT 0, "isActive" BOOLEAN NOT NULL DEFAULT true, "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE UNIQUE INDEX IF NOT EXISTS "Product_code_key" ON "Product"("code");
+CREATE TABLE IF NOT EXISTS "StockMovement" ("id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, "productId" INTEGER NOT NULL, "warehouseId" INTEGER NOT NULL, "type" TEXT NOT NULL, "quantity" INTEGER NOT NULL, "reference" TEXT NOT NULL DEFAULT '', "note" TEXT NOT NULL DEFAULT '', "userId" TEXT, "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "StockMovement_productId_fkey" FOREIGN KEY ("productId") REFERENCES "Product" ("id") ON DELETE RESTRICT ON UPDATE CASCADE, CONSTRAINT "StockMovement_warehouseId_fkey" FOREIGN KEY ("warehouseId") REFERENCES "Warehouse" ("id") ON DELETE RESTRICT ON UPDATE CASCADE);
+CREATE INDEX IF NOT EXISTS "StockMovement_productId_warehouseId_idx" ON "StockMovement"("productId", "warehouseId");
+CREATE INDEX IF NOT EXISTS "StockMovement_createdAt_idx" ON "StockMovement"("createdAt");
+CREATE INDEX IF NOT EXISTS "StockMovement_type_idx" ON "StockMovement"("type");
+INSERT OR IGNORE INTO "Warehouse" ("code", "name") VALUES ('MAIN', 'انبار اصلی');

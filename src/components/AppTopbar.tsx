@@ -16,7 +16,8 @@ interface AppTopbarProps {
 const pageLabels: Record<string, { title: string; subtitle: string }> = {
   "/dashboard": { title: "داشبورد هوشمند", subtitle: "نمای کلی درخواست‌ها و عملیات ثبت‌شده" },
   "/dashboard/items": { title: "درخواست‌های کالا", subtitle: "مدیریت و پیگیری درخواست‌های ثبت‌شده" },
-  "/dashboard/items/new": { title: "ثبت درخواست جدید", subtitle: "اطلاعات درخواست کالا را وارد کنید" },
+  "/dashboard/items/new": { title: "ثبت درخواست جدید", subtitle: "چند قلم کالا و مشخصات دلخواه را در یک درخواست ثبت کنید" },
+  "/dashboard/assistant": { title: "دستیار هوشمند", subtitle: "پاسخ به پرسش‌ها بر اساس اطلاعات مجاز سامانه" },
   "/dashboard/archive": { title: "بایگانی", subtitle: "مشاهده درخواست‌های تکمیل‌شده" },
   "/dashboard/stats": { title: "آمار و گزارش‌ها", subtitle: "گزارش عملکرد درخواست‌ها و تحویل‌ها" },
   "/dashboard/users": { title: "مدیریت کاربران", subtitle: "مدیریت حساب‌ها و وضعیت کاربران" },

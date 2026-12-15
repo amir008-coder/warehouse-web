@@ -11,8 +11,8 @@ export const dynamic = "force-dynamic";
 
 const ACTION_LABELS: Record<string, string> = {
   LOGIN_SUCCESS: "ورود موفق", LOGIN_FAILED: "ورود ناموفق", LOGOUT: "خروج",
-  BOOTSTRAP_ADMIN: "ایجاد مدیر اولیه", CREATE_ITEM: "ثبت درخواست", UPDATE_ITEM: "ویرایش درخواست",
-  DELIVER: "ثبت تحویل", DELETE_ITEM: "حذف درخواست", ARCHIVE_ITEM: "بایگانی", CREATE_USER: "ایجاد کاربر", UPDATE_USER: "ویرایش کاربر",
+  BOOTSTRAP_ADMIN: "ایجاد مدیر اولیه", CREATE_ITEM: "ثبت قلم درخواست", CREATE_REQUEST: "ثبت درخواست چندقلمی", UPDATE_ITEM: "ویرایش درخواست",
+  DELIVER: "ثبت تحویل", DELETE_ITEM: "حذف درخواست", ARCHIVE_ITEM: "بایگانی", STOCK_RECEIPT: "ورود موجودی", STOCK_ISSUE: "خروج موجودی", STOCK_TRANSFER: "انتقال موجودی", STOCK_ADJUST: "اصلاح موجودی", CREATE_USER: "ایجاد کاربر", UPDATE_USER: "ویرایش کاربر",
   CHANGE_ROLE: "تغییر نقش", UPDATE_USER_PERMISSIONS: "تغییر دسترسی کاربر", DEACTIVATE_USER: "غیرفعال‌سازی کاربر",
   ACTIVATE_USER: "فعال‌سازی کاربر", BACKUP: "تهیه پشتیبان", RESTORE: "بازیابی پشتیبان",
   CHANGE_PASSWORD: "تغییر رمز", VIEW_ONLINE_USERS: "مشاهده کاربران آنلاین", VIEW_ACTIVITY_LOG: "مشاهده گزارش فعالیت",

@@ -29,6 +29,21 @@ export const PERMISSION_GROUPS = [
     ],
   },
   {
+    title: "انبار و موجودی",
+    permissions: [
+      { key: "products.manage", label: "تعریف کالا و انبار" },
+      { key: "stock.view", label: "مشاهده موجودی و گردش کالا" },
+      { key: "stock.move", label: "ثبت رسید ورود، حواله خروج و انتقال" },
+      { key: "stock.adjust", label: "اصلاح موجودی و انبارگردانی" },
+    ],
+  },
+  {
+    title: "دستیار هوشمند",
+    permissions: [
+      { key: "assistant.use", label: "استفاده از دستیار هوشمند" },
+    ],
+  },
+  {
     title: "مدیریت و پشتیبان‌گیری",
     permissions: [
       { key: "admin.view", label: "مشاهده پنل مدیریت" },
@@ -59,13 +74,14 @@ const ROLE_DEFAULTS: Record<string, PermissionKey[]> = {
   SUPER_ADMIN: ALL_PERMISSIONS,
   ADMIN: ALL_PERMISSIONS,
   MANAGER: [
-    "dashboard.view", "items.view", "items.create", "items.update", "items.deliver",
+    "dashboard.view", "items.view", "items.create", "items.update", "items.deliver", "assistant.use",
     "archive.view", "stats.view", "online.view", "admin.view", "backup.create",
+    "stock.view", "stock.move", "stock.adjust", "products.manage",
   ],
-  OPERATOR: ["dashboard.view", "items.view", "items.create", "items.deliver"],
-  REQUESTER: ["dashboard.view", "items.view", "items.create"],
-  AUDITOR: ["dashboard.view", "items.view", "archive.view", "stats.view", "online.view", "audit.view"],
-  USER: ["dashboard.view", "items.view", "items.create"],
+  OPERATOR: ["dashboard.view", "items.view", "items.create", "items.deliver", "stock.view", "stock.move", "assistant.use"],
+  REQUESTER: ["dashboard.view", "items.view", "items.create", "stock.view", "assistant.use"],
+  AUDITOR: ["dashboard.view", "items.view", "archive.view", "stats.view", "online.view", "audit.view", "stock.view", "assistant.use"],
+  USER: ["dashboard.view", "items.view", "items.create", "assistant.use"],
 };
 
 export function parseCustomPermissions(value: string | null | undefined): PermissionKey[] | null {

@@ -1,19 +1,45 @@
-# Smart Warehouse — Warehouse Management Workspace
+# Smart Warehouse — WMS, دستیار هوشمند و درخواست منعطف
 
-A Persian RTL warehouse-management workspace built with Next.js 15, TypeScript, Tailwind CSS, NextAuth, Prisma, and Turso/libSQL.
+سامانه فارسی و راست‌چین مدیریت درخواست و عملیات پایه موجودی، بر پایه Next.js 15، TypeScript، Tailwind، NextAuth، Prisma و Turso/libSQL.
 
-## Current application scope
+## امکانات این بسته
 
-The existing live application manages item requests, partial deliveries, archive views, statistics, users, permissions, online-presence heartbeat, and audit records. Smart Warehouse UI V3 adds a floating/collapsible desktop sidebar, a mobile drawer, a contextual top bar, persistent light/dark themes, and a data-grounded management dashboard.
+- رابط Smart Warehouse با منوی شناور/جمع‌شونده دسکتاپ، منوی کشویی موبایل و حالت روشن/تاریک.
+- امکانات قبلی درخواست کالا، تحویل، بایگانی، کاربران، مجوزها و حضور کاربران.
+- فرم درخواست منعطف: حداکثر ۱۰۰ قلم، واحد متنی دلخواه، توضیحات، حداکثر ۲۰ مشخصه برای هر قلم و ۵۰ فیلد دلخواه در سربرگ.
+- صفحه و API دستیار هوشمند در `/dashboard/assistant` با OpenAI Responses API، کلید سمت سرور و snapshot داده متناسب با مجوز هر کاربر.
+- دستیار در این نسخه فقط‌خواندنی است؛ عملیات تغییر موجودی یا تأیید سند را اجرا نمی‌کند.
+- حضور کاربران بر اساس نشست مستقل هر تب: heartbeat هر ۲۵ ثانیه، آفلاین پس از ۹۰ ثانیه بدون heartbeat معتبر و تازه‌سازی فهرست مدیریت هر ۱۵ ثانیه.
+- کاتالوگ کالا و SKU، چند انبار، دفتر گردش موجودی، ورود، خروج، انتقال، اصلاح و هشدار حداقل موجودی در هسته موجودی پایه.
+- ثبت رویداد ممیزی همراه عملیات حساس در تراکنش و خروجی CSV برای موجودی.
 
-**Important:** this is not yet a complete inventory WMS engine. Physical multi-warehouse inventory, warehouse locations/bins, stock ledger, receipts, purchasing, stock counts, barcode/QR operations, lot/serial traceability, and per-warehouse permissions require additional schema and backend work. The current `WarehouseItem` model represents requests, not stock balances.
+## راهنمای اصلی نصب
 
-## Documentation
+راهنمای جامع Windows CMD، مراحل تست، ترتیب مهاجرت‌ها، تنظیم `OPENAI_API_KEY`، تست دستیار و تعریف آنلاین/آفلاین در فایل زیر است:
 
-- `UI-V3-RELEASE-NOTES.md` — changes and verification status.
-- `UI-V3-INSTALL-WINDOWS.md` — Windows CMD installation and deployment steps.
-- `APPLY-INSTRUCTIONS.md` — earlier admin/security migration notes; do not re-run migrations for this UI-only release.
+`AI-AND-FLEXIBLE-REQUESTS-WINDOWS-CMD.md`
 
-## Environment safety
+یادداشت انتشار و محدودیت‌های نسخه:
 
-Never commit `.env` or database backups. Keep the existing `.git`, `.vercel`, environment variables, Turso database, and Vercel project. Do not run `prisma db push`, reset, seed, or database migrations as part of this UI-only release.
+`AI-AND-FLEXIBLE-REQUESTS-RELEASE.md`
+
+گزارش جزئی‌تر تست‌های محلی:
+
+`AI-AND-FLEXIBLE-REQUESTS-TEST-REPORT.md`
+
+## امنیت و داده
+
+- فایل `.env`، کلید OpenAI، توکن Turso، دیتابیس‌ها و نسخه‌های پشتیبان نباید در GitHub قرار گیرند.
+- کلید `OPENAI_API_KEY` فقط در Environment Variables سرور Vercel ثبت شود؛ آن را در گفتگو یا کد قرار ندهید.
+- دستیار داده‌های مجاز مرتبط را برای سرویس OpenAI ارسال می‌کند؛ متن سؤال/داده محرمانه غیرضروری وارد نشود. `store:false` تنظیم شده، ولی لاگ‌های پایش سوءاستفاده API ممکن است طبق سیاست پیش‌فرض تا ۳۰ روز نگهداری شوند.
+- روی دیتابیس موجود از `prisma db push`، `migrate reset`، `db:turso:apply` یا `db:seed` استفاده نکنید.
+- مهاجرت‌ها فقط با Export تازه، تطبیق Host، Dry Run و اسکریپت محافظت‌شده انجام شوند.
+- `WarehouseItem` قدیمی درخواست کالا است، نه موجودی فیزیکی؛ داده‌های آن به‌صورت خودکار به موجودی افتتاحیه تبدیل نمی‌شود.
+
+## محدودیت‌های فعلی
+
+- مقدار در فرم درخواست فعلاً عدد صحیح مثبت است؛ اعشار و تبدیل خودکار واحد پشتیبانی نمی‌شود.
+- دستیار فقط‌خواندنی است و snapshot آن محدود به تعداد مشخصی از رکوردهای اخیر/فعال است؛ جای گزارش رسمی کامل یا جست‌وجوی بدون محدودیت در کل تاریخچه را نمی‌گیرد.
+- موجودی `onHand` از جمع گردش‌های علامت‌دار است؛ چون مدل رزرو و موجودی مسدود هنوز کامل نیست، دستیار آن را «موجودی قابل استفاده» نمی‌نامد.
+- آنلاین بودن بر اساس heartbeat/lease تعریف می‌شود، نه سوکت بلادرنگ یا تشخیص حضور فیزیکی شخص.
+- این بسته هنوز Full WMS کامل نیست؛ رسید رسمی چندمرحله‌ای، قفسه/Bin، رزرو، تبدیل واحد، Cycle Count مستقل، بارکد/QR، XLSX/PDF واقعی و اتصال کامل درخواست قدیمی به حواله موجودی نیازمند توسعه‌های بعدی‌اند.

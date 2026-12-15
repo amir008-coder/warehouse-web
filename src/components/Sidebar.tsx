@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import {
   Activity,
+  Bot,
   Archive,
   BarChart3,
   Boxes,
@@ -23,6 +24,7 @@ import {
 } from "lucide-react";
 import { ROLE_LABELS, type PermissionKey } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
+import { endPresenceSession } from "@/lib/presence-client";
 
 interface SidebarProps {
   user: { id: string; name: string; role: string; username: string };
@@ -39,6 +41,8 @@ const menuSections = [
     items: [
       { href: "/dashboard", label: "داشبورد هوشمند", icon: LayoutDashboard, permission: "dashboard.view" },
       { href: "/dashboard/items", label: "درخواست‌های کالا", icon: ClipboardList, permission: "items.view" },
+      { href: "/dashboard/inventory", label: "موجودی انبار", icon: Boxes, permission: "stock.view" },
+      { href: "/dashboard/assistant", label: "دستیار هوشمند", icon: Bot, permission: "assistant.use" },
       { href: "/dashboard/archive", label: "بایگانی", icon: Archive, permission: "archive.view" },
       { href: "/dashboard/stats", label: "آمار و گزارش‌ها", icon: BarChart3, permission: "stats.view" },
     ],
@@ -66,6 +70,7 @@ export default function Sidebar({
   const pathname = usePathname();
   const canCreate = permissions.includes("items.create");
   const isPrivileged = user.role === "SUPER_ADMIN" || user.role === "ADMIN";
+  const handleLogout = async () => { await endPresenceSession(); await signOut({ callbackUrl: "/login" }); };
 
   return (
     <>
@@ -135,7 +140,7 @@ export default function Sidebar({
           {permissions.includes("permissions.manage") && !collapsed && (
             <div className="sidebar-security-note"><ShieldCheck size={14} /><span>دسترسی امن و کنترل‌شده</span></div>
           )}
-          <button onClick={() => signOut({ callbackUrl: "/login" })} className="sidebar-logout" title={collapsed ? "خروج از حساب" : undefined}>
+          <button onClick={() => void handleLogout()} className="sidebar-logout" title={collapsed ? "خروج از حساب" : undefined}>
             <LogOut className="h-4 w-4" />{!collapsed && <span>خروج از حساب</span>}
           </button>
           {!collapsed && <p className="sidebar-version">SMART WAREHOUSE · SECURE WORKSPACE</p>}

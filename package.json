@@ -13,7 +13,9 @@
     "db:turso:check": "node scripts/turso-schema.mjs check",
     "db:turso:apply": "node scripts/turso-schema.mjs apply --confirm-empty-database",
     "bootstrap:admin": "node scripts/bootstrap-admin.mjs",
-    "db:turso:migrate-admin-schema": "node scripts/migrate-admin-schema.mjs"
+    "db:turso:migrate-admin-schema": "node scripts/migrate-admin-schema.mjs",
+    "db:turso:migrate-inventory": "node scripts/migrate-inventory.mjs",
+    "db:turso:migrate-assistant-requests-presence": "node scripts/migrate-assistant-requests-presence.mjs"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
