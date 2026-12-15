@@ -17,6 +17,8 @@
 - مهاجرت `db:turso:migrate-assistant-requests-presence` فقط بعد از Export تازه، تطبیق Host و موفقیت `--dry-run` اجرا شود.
 - قبل از Git Push فهرست فایل‌های staged را بررسی کنید؛ `.env`، توکن‌ها، دیتابیس و ZIP نباید در GitHub قرار گیرند.
 
-## نکته درباره OpenAI
+## نکته درباره APIEX
 
-دستیار به `OPENAI_API_KEY` در Environment Variables سرور نیاز دارد. کلید را فقط در Vercel یا `.env` خصوصی خود تنظیم کنید؛ آن را در کد یا GitHub قرار ندهید.
+دستیار به `APIEX_API_KEY` در Environment Variables سرور نیاز دارد. کلید را فقط در Vercel یا `.env` خصوصی خود تنظیم کنید؛ آن را در کد یا GitHub قرار ندهید.
+
+برای تنظیم مدل رایگان Qwen، متغیرهای `APIEX_API_KEY` و `APIEX_MODEL=qwen/qwen3.5-9b` را در همان پروژه Vercel وارد کنید. دستورالعمل کامل در `APIEX-FREE-AI-INSTALL.md` است.
