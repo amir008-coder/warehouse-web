@@ -1,93 +1,19 @@
-# سامانه مدیریت انبار
+# Smart Warehouse — Warehouse Management Workspace
 
-نسخه وب فارسی و راست‌چین سامانه مدیریت درخواست‌ها و تحویل کالا، با مدیریت حساب‌های کاربری، نظارت بر حضور، گزارش فعالیت و کنترل دسترسی ریزدانه.
+A Persian RTL warehouse-management workspace built with Next.js 15, TypeScript, Tailwind CSS, NextAuth, Prisma, and Turso/libSQL.
 
-## فناوری‌ها
+## Current application scope
 
-- Next.js 15 و TypeScript
-- NextAuth Credentials برای ورود
-- Prisma 6 و SQLite محلی / Turso libSQL در محیط منتشرشده
-- Tailwind CSS و رابط فارسی RTL
-- قابل استقرار روی همان پروژه Vercel متصل به مخزن GitHub
+The existing live application manages item requests, partial deliveries, archive views, statistics, users, permissions, online-presence heartbeat, and audit records. Smart Warehouse UI V3 adds a floating/collapsible desktop sidebar, a mobile drawer, a contextual top bar, persistent light/dark themes, and a data-grounded management dashboard.
 
-## قابلیت‌های این نسخه
+**Important:** this is not yet a complete inventory WMS engine. Physical multi-warehouse inventory, warehouse locations/bins, stock ledger, receipts, purchasing, stock counts, barcode/QR operations, lot/serial traceability, and per-warehouse permissions require additional schema and backend work. The current `WarehouseItem` model represents requests, not stock balances.
 
-- رابط کاربری بازطراحی‌شده با چیدمان واکنش‌گرا
-- حضور آنلاین با heartbeat مرورگر هر ۳۰ ثانیه و پنجره تشخیص آنلاین ۹۰ ثانیه
-- نمایش آخرین فعالیت ثبت‌شده کاربران
-- ثبت رخدادهای ورود، ایجاد درخواست، تحویل کالا، ایجاد و غیرفعال‌سازی حساب، تغییر نقش و دسترسی، پشتیبان‌گیری و بازیابی
-- نقش‌های پایه و مجوزهای قابل تنظیم برای هر کاربر
-- اجبار تغییر رمز اولیه برای حساب‌هایی که با رمز اولیه ساخته می‌شوند
-- اعتبارسنجی عملیات حساس و کنترل مجوز در سمت سرور
-- غیرفعال‌سازی حساب به‌جای حذف فیزیکی، برای حفظ سابقه و گزارش‌ها
-- پشتیبان‌گیری بدون ذخیره رمز عبور کاربران
+## Documentation
 
-## توسعه محلی در Windows CMD
+- `UI-V3-RELEASE-NOTES.md` — changes and verification status.
+- `UI-V3-INSTALL-WINDOWS.md` — Windows CMD installation and deployment steps.
+- `APPLY-INSTRUCTIONS.md` — earlier admin/security migration notes; do not re-run migrations for this UI-only release.
 
-```cmd
-npm ci
-copy .env.example .env
-```
+## Environment safety
 
-فایل `.env` را با مقادیر محلی خودتان تکمیل کنید. توجه کنید اگر `TURSO_DATABASE_URL` و `TURSO_AUTH_TOKEN` هر دو مقدار داشته باشند، اجرای محلی به دیتابیس Turso متصل می‌شود؛ برای آزمایش عملیاتی از دیتابیس Staging جداگانه استفاده کنید. هیچ‌وقت `.env` را در GitHub بارگذاری نکنید.
-
-برای ساخت کلاینت و اجرای برنامه:
-
-```cmd
-npx prisma generate
-npm run dev
-```
-
-## مهاجرت افزایشی Turso
-
-این نسخه برای دیتابیس‌های قدیمی به مهاجرت افزایشی کامل نیاز دارد: ستون‌های امنیتی جدید به `User` اضافه می‌شوند و جدول `AuditLog` ایجاد می‌شود. اسکریپت میزبان `TURSO_DATABASE_URL` را با `CONFIRM_TURSO_HOST` مقایسه می‌کند، جدول‌ها و ستون‌های پایه را پیش از تغییر بررسی می‌کند و تعداد رکوردهای قدیمی را قبل و بعد کنترل می‌کند.
-
-۱. ابتدا از دیتابیس Turso نسخه پشتیبان بگیرید.
-۲. مقادیر `TURSO_DATABASE_URL` و `TURSO_AUTH_TOKEN` دیتابیس هدف را در `.env` محلی تنظیم کنید.
-۳. اجرا کنید:
-
-```cmd
-npm run db:turso:check
-set CONFIRM_TURSO_HOST=نام-میزبان-دیتابیس-تأییدشده
-npm run db:turso:migrate-admin-schema
-set CONFIRM_TURSO_HOST=
-```
-
-۴. سپس کلاینت Prisma را تولید و برنامه را build کنید:
-
-```cmd
-npx prisma generate
-npm run lint
-npm run build
-```
-
-برای دیتابیس موجود، فقط از اسکریپت اختصاصی `db:turso:migrate-admin-schema` استفاده کنید؛ هیچ دستور `prisma migrate`، `prisma db push`، `prisma migrate reset`، `db:turso:apply` یا `db:seed` را روی دیتابیس Remote اجرا نکنید. فایل `prisma/turso-init.sql` فقط برای یک دیتابیس خالی است؛ برای دیتابیس موجود از مهاجرت افزایشی بالا استفاده کنید.
-
-## مدیر اولیه
-
-برای ساخت مدیر ارشد از اسکریپت امن موجود استفاده کنید. در CMD، متغیرها را فقط در پنجره‌ای که دستور اجرا می‌شود تنظیم کنید و رمز واقعی را در چت یا Git ذخیره نکنید:
-
-```cmd
-set BOOTSTRAP_USERNAME=your_admin_name
-set BOOTSTRAP_PASSWORD=Use_A_Long_Unique_Password
-set BOOTSTRAP_NAME=مدیر ارشد
-npm run bootstrap:admin
-```
-
-اسکریپت اگر نام کاربری از قبل وجود داشته باشد، آن را بازنویسی نمی‌کند.
-
-## انتشار
-
-پس از تست محلی موفق، تغییرات را روی همان مخزن و branch موجود commit و push کنید. Vercel باید از همان پروژه قبلی استفاده کند. در Vercel، متغیرهای `TURSO_DATABASE_URL`، `TURSO_AUTH_TOKEN`، `NEXTAUTH_SECRET` و `NEXTAUTH_URL` را در محیط Production تنظیم نگه دارید.
-
-## نکات امنیتی
-
-- کلیدهای محرمانه و فایل `.env` نباید داخل ZIP یا Git باشند.
-- endpointها مجوزهای کاربر را از دیتابیس می‌خوانند؛ مخفی کردن لینک به‌تنهایی کنترل دسترسی محسوب نمی‌شود.
-- heartbeat فقط نشانه فعالیت مرورگرِ باز و قابل‌دسترسی است؛ کاربر با بستن مرورگر معمولاً پس از پایان پنجره ۹۰ ثانیه‌ای آفلاین دیده می‌شود.
-- گزارش فعالیت برای عملیات‌هایی ثبت می‌شود که در این نسخه به audit متصل شده‌اند؛ رویدادهای قدیمی پیش از فعال شدن گزارش‌گیری قابل بازسازی نیستند.
-- بازیابی نسخه پشتیبان، درخواست‌ها و تحویل‌ها را جایگزین می‌کند؛ حساب‌های کاربری و گزارش‌های امنیتی را حذف نمی‌کند.
-
-## محدوده محصول
-
-این نسخه بهبود حرفه‌ای رابط، حضور کاربران، گزارش فعالیت و کنترل دسترسیِ سامانه موجود است؛ به‌تنهایی به معنی پیاده‌سازی همه ماژول‌های Full WMS (چندانباره، مکان‌یابی قفسه، خرید، تأمین‌کننده، بارکد و دفتر گردش موجودی) نیست.
+Never commit `.env` or database backups. Keep the existing `.git`, `.vercel`, environment variables, Turso database, and Vercel project. Do not run `prisma db push`, reset, seed, or database migrations as part of this UI-only release.

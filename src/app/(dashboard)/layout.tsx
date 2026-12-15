@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import Sidebar from "@/components/Sidebar";
 import PresenceHeartbeat from "@/components/PresenceHeartbeat";
+import DashboardShell from "@/components/DashboardShell";
 import { getCurrentAccess } from "@/lib/access";
 
 export const dynamic = "force-dynamic";
@@ -11,10 +11,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (access.user.mustChangePassword) redirect("/change-password");
 
   return (
-    <div className="app-shell min-h-screen flex">
+    <>
       <PresenceHeartbeat />
-      <Sidebar user={access.user} permissions={access.permissions} />
-      <main className="main-content flex-1 min-w-0 p-6">{children}</main>
-    </div>
+      <DashboardShell user={access.user} permissions={access.permissions}>{children}</DashboardShell>
+    </>
   );
 }
