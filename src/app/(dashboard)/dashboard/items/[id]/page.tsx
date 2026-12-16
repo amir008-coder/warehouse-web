@@ -3,7 +3,7 @@ import { formatNumber } from "@/lib/utils";
 import { toShamsi } from "@/lib/persian-date";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Printer } from "lucide-react";
 import AddDeliveryForm from "@/components/AddDeliveryForm";
 import { getCurrentAccess } from "@/lib/access";
 import { redirect } from "next/navigation";
@@ -46,6 +46,19 @@ export default async function ItemDetailPage({ params }: Props) {
     prisma.warehouseItem.findMany({ where: { requestNumber: item.requestNumber }, orderBy: { id: "asc" }, select: { id: true, itemType: true, itemCode: true, requestedQuantity: true, deliveredQuantity: true, remainingQuantity: true, unit: true, description: true, specifications: true, _count: { select: { deliveries: true } } } }),
   ]);
 
+  const product = item.itemCode.trim()
+    ? await prisma.product.findUnique({ where: { code: item.itemCode.trim() } })
+    : null;
+  const activeWarehouses = product?.isActive
+    ? await prisma.warehouse.findMany({ where: { isActive: true }, orderBy: { name: "asc" } })
+    : [];
+  const sums = activeWarehouses.length
+    ? await prisma.stockMovement.groupBy({ by: ["warehouseId"], where: { productId: product!.id }, _sum: { quantity: true } })
+    : [];
+  const stockOptions = activeWarehouses.length
+    ? activeWarehouses.map((w) => ({ id: w.id, name: w.name, balance: sums.find((s) => s.warehouseId === w.id)?._sum.quantity ?? 0 }))
+    : null;
+
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
@@ -56,6 +69,7 @@ export default async function ItemDetailPage({ params }: Props) {
           <h1 className="text-2xl font-bold">{item.requestNumber}</h1>
           <p className="text-[#7f8c8d] text-sm mt-1">{item.itemType}</p>
         </div>
+        <Link href={`/dashboard/items/${item.id}/print`} className="neu-btn ms-auto"><Printer className="w-4 h-4" /> چاپ حواله</Link>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -181,7 +195,7 @@ export default async function ItemDetailPage({ params }: Props) {
           {access.permissions.includes("items.update") && <EditItemForm item={item} requestHeader={requestHeader ? { ...requestHeader, customFields: requestHeader.customFields } : null} requestLines={requestLines.map((line) => ({ ...line, hasDeliveries: line._count.deliveries > 0 }))} />}
           {access.permissions.includes("items.delete") && item.deliveredQuantity === 0 && item.deliveries.length === 0 && <DeleteItemButton itemId={item.id} requestNumber={item.requestNumber} />}
           {item.remainingQuantity > 0 && access.permissions.includes("items.deliver") ? (
-            <AddDeliveryForm itemId={item.id} maxQuantity={item.remainingQuantity} unit={item.unit} />
+            <AddDeliveryForm itemId={item.id} maxQuantity={item.remainingQuantity} unit={item.unit} warehouses={stockOptions} />
           ) : (
             <div className="neu p-6 text-center text-[#7f8c8d]">
               {item.remainingQuantity <= 0 ? "این درخواست تکمیل شده است." : "برای ثبت تحویل، دسترسی لازم را ندارید."}

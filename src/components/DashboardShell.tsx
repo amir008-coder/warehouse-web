@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Sidebar from "@/components/Sidebar";
 import AppTopbar from "@/components/AppTopbar";
+import FloatingAssistantWidget from "@/components/FloatingAssistantWidget";
 import type { PermissionKey } from "@/lib/permissions";
 
 interface DashboardShellProps {
@@ -71,6 +72,9 @@ export default function DashboardShell({ user, permissions, children }: Dashboar
         <AppTopbar user={user} permissions={permissions} onOpenMobileMenu={() => setMobileOpen(true)} />
         <div className="main-content-inner">{children}</div>
       </main>
+      {permissions.includes("assistant.use") && (
+        <FloatingAssistantWidget userId={user.id} userName={user.name} />
+      )}
     </div>
   );
 }

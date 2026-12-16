@@ -1,8 +1,8 @@
 # یادداشت انتشار – Warehouse AI، درخواست منعطف و حضور دقیق
 
 ## دستیار هوشمند
-- دستیار هوشمند شناور در داشبورد و API سمت سرور `/api/assistant` با APIEX Chat Completions و مدل رایگان `qwen/qwen3.5-9b`.
-- کلید API فقط در Environment Variables سرور؛ مدل پیش‌فرض `qwen/qwen3.5-9b`.
+- دستیار هوشمند شناور در داشبورد و API سمت سرور `/api/assistant` با APIEX Chat Completions و مدل رایگان `qwen/qwen3-32b`.
+- کلید API فقط در Environment Variables سرور؛ مدل پیش‌فرض `qwen/qwen3-32b`.
 - snapshot داده‌ها با توجه به مجوز همان کاربر؛ محدودیت تعداد رکوردها و نمایش منبع/زمان داده.
 - حذف فیلد تماس از snapshot درخواست‌های ارسالی؛ عدم ارسال رمز، هش، توکن، API key و IP.
 - فقط‌خواندنی؛ هیچ عملیات تغییردهنده انجام نمی‌دهد.

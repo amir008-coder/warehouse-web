@@ -8,6 +8,8 @@ import {
   CalendarDays, Building2, UserRound, FileText, Sparkles,
 } from "lucide-react";
 
+import SuggestInput, { type Suggestion } from "./SuggestInput";
+
 type LineItem = {
   id: string;
   itemType: string;
@@ -23,7 +25,7 @@ const UNIT_SUGGESTIONS = ["عدد", "بسته", "کارتن", "جعبه", "دس�
 const newLine = (id: string): LineItem => ({ id, itemType: "", itemCode: "", requestedQuantity: "1", unit: "عدد", description: "", specifications: [] });
 const newRequestNumber = () => `REQ-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
 
-export default function NewItemForm() {
+export default function NewItemForm({ suggestions }: { suggestions: Suggestion[] }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -46,6 +48,9 @@ export default function NewItemForm() {
 
   function updateLine(id: string, field: keyof Omit<LineItem, "id">, value: string) {
     setLines((current) => current.map((line) => line.id === id ? { ...line, [field]: value } : line));
+  }
+  function pickSuggestion(id: string, s: Suggestion) {
+    setLines((current) => current.map((line) => line.id === id ? { ...line, itemType: s.name, itemCode: s.code, unit: s.unit } : line));
   }
   function addLine(source?: LineItem) {
     if (lines.length >= 100) return;
@@ -153,8 +158,8 @@ export default function NewItemForm() {
               <div key={line.id} className="rounded-2xl p-4 space-y-3" style={{background:"var(--surface-muted)",border:"1px solid var(--line)"}}>
                 <div className="flex items-center justify-between gap-2"><span className="text-sm font-bold">قلم {index+1}</span><div className="flex items-center gap-1"><button type="button" className="btn-icon" disabled={lines.length>=100} onClick={()=>addLine(line)} title="تکثیر این قلم"><Copy size={15}/></button><button type="button" className="btn-icon text-rose-600" disabled={lines.length===1} onClick={()=>setLines((current)=>current.filter((x)=>x.id!==line.id))} aria-label={`حذف قلم ${index+1}`} title="حذف قلم"><Trash2 size={16}/></button></div></div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                  <label className="form-field lg:col-span-2"><span>نام / نوع کالا *</span><input className="neu-input" value={line.itemType} onChange={(e)=>updateLine(line.id,"itemType",e.target.value)} maxLength={160} placeholder="نام دقیق کالا یا خدمت" required/></label>
-                  <label className="form-field"><span>کد کالا (اختیاری)</span><input className="neu-input" value={line.itemCode} onChange={(e)=>updateLine(line.id,"itemCode",e.target.value)} maxLength={80} placeholder="SKU یا کد داخلی" dir="ltr"/></label>
+                  <label className="form-field lg:col-span-2"><span>نام / نوع کالا *</span><SuggestInput suggestions={suggestions} value={line.itemType} onChange={(v)=>updateLine(line.id,"itemType",v)} onPick={(s)=>pickSuggestion(line.id,s)} maxLength={160} placeholder="نام دقیق کالا یا خدمت" required/></label>
+                  <label className="form-field"><span>کد کالا (اختیاری)</span><SuggestInput suggestions={suggestions} value={line.itemCode} onChange={(v)=>updateLine(line.id,"itemCode",v)} onPick={(s)=>pickSuggestion(line.id,s)} maxLength={80} placeholder="SKU یا کد داخلی" dir="ltr"/></label>
                   <label className="form-field"><span>مقدار *</span><input className="neu-input" type="number" min="1" step="1" value={line.requestedQuantity} onChange={(e)=>updateLine(line.id,"requestedQuantity",e.target.value)} required/></label>
                   <label className="form-field"><span>واحد دلخواه *</span><input className="neu-input" list="warehouse-units" value={line.unit} onChange={(e)=>updateLine(line.id,"unit",e.target.value)} maxLength={40} placeholder="هر واحد دلخواه" required/></label>
                   <label className="form-field sm:col-span-2 lg:col-span-3"><span>مشخصات / توضیحات قلم</span><textarea className="neu-input min-h-20 resize-y" value={line.description} onChange={(e)=>updateLine(line.id,"description",e.target.value)} maxLength={1000} placeholder="توضیحات تکمیلی این قلم..."/></label>

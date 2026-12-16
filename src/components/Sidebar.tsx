@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import {
   Activity,
-  Bot,
   Archive,
   BarChart3,
   Boxes,
@@ -42,7 +41,6 @@ const menuSections = [
       { href: "/dashboard", label: "داشبورد هوشمند", icon: LayoutDashboard, permission: "dashboard.view" },
       { href: "/dashboard/items", label: "درخواست‌های کالا", icon: ClipboardList, permission: "items.view" },
       { href: "/dashboard/inventory", label: "موجودی انبار", icon: Boxes, permission: "stock.view" },
-      { href: "/dashboard/assistant", label: "دستیار هوشمند", icon: Bot, permission: "assistant.use" },
       { href: "/dashboard/archive", label: "بایگانی", icon: Archive, permission: "archive.view" },
       { href: "/dashboard/stats", label: "آمار و گزارش‌ها", icon: BarChart3, permission: "stats.view" },
     ],
@@ -78,7 +76,7 @@ export default function Sidebar({
       <aside className={cn("sidebar sidebar-floating", collapsed && "sidebar-collapsed", mobileOpen && "sidebar-mobile-open")} aria-label="منوی اصلی">
         <div className="sidebar-brand">
           <div className="brand-mark"><Boxes className="h-6 w-6" /></div>
-          {!collapsed && <div className="sidebar-brand-copy min-w-0"><h2>مدیریت هوشمند انبار</h2><p>SMART WAREHOUSE</p></div>}
+          {!collapsed && <div className="sidebar-brand-copy min-w-0"><h2>مدیریت هوشمند انبار</h2><p>انبار هوشمند</p></div>}
           <button
             type="button"
             className="sidebar-collapse-button hidden lg:inline-flex"
@@ -143,7 +141,7 @@ export default function Sidebar({
           <button onClick={() => void handleLogout()} className="sidebar-logout" title={collapsed ? "خروج از حساب" : undefined}>
             <LogOut className="h-4 w-4" />{!collapsed && <span>خروج از حساب</span>}
           </button>
-          {!collapsed && <p className="sidebar-version">SMART WAREHOUSE · SECURE WORKSPACE</p>}
+          {!collapsed && <p className="sidebar-version">انبار هوشمند، محیط امن</p>}
         </div>
       </aside>
     </>

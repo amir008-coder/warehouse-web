@@ -21,4 +21,4 @@
 
 دستیار به `APIEX_API_KEY` در Environment Variables سرور نیاز دارد. کلید را فقط در Vercel یا `.env` خصوصی خود تنظیم کنید؛ آن را در کد یا GitHub قرار ندهید.
 
-برای تنظیم مدل رایگان Qwen، متغیرهای `APIEX_API_KEY` و `APIEX_MODEL=qwen/qwen3.5-9b` را در همان پروژه Vercel وارد کنید. دستورالعمل کامل در `APIEX-FREE-AI-INSTALL.md` است.
+برای تنظیم مدل رایگان Qwen، متغیرهای `APIEX_API_KEY` و `APIEX_MODEL=qwen/qwen3-32b` را در همان پروژه Vercel وارد کنید. دستورالعمل کامل در `APIEX-FREE-AI-INSTALL.md` است.

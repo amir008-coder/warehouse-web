@@ -80,7 +80,7 @@ export default function LoginPage() {
             <p>در صورت فراموشی رمز عبور، با مدیر سیستم تماس بگیرید.</p>
           </div>
         </section>
-        <p className="text-center text-[11px] text-slate-400 mt-5">Warehouse Management · Secure Workspace</p>
+        <p className="text-center text-[11px] text-slate-400 mt-5">سامانه مدیریت انبار، محیط کاری امن</p>
       </div>
     </main>
   );

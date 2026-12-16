@@ -8,9 +8,11 @@ interface Props {
   itemId: number;
   maxQuantity: number;
   unit: string;
+  warehouses: Array<{ id: number; name: string; balance: number }> | null;
 }
 
-export default function AddDeliveryForm({ itemId, maxQuantity, unit }: Props) {
+export default function AddDeliveryForm({ itemId, maxQuantity, unit, warehouses }: Props) {
+  const [warehouseId, setWarehouseId] = useState("");
   const router = useRouter();
   const [quantity, setQuantity] = useState("");
   const [note, setNote] = useState("");
@@ -30,6 +32,7 @@ export default function AddDeliveryForm({ itemId, maxQuantity, unit }: Props) {
           warehouseItemId: itemId,
           quantity: parseInt(quantity),
           note,
+          warehouseId: warehouseId ? Number(warehouseId) : undefined,
         }),
       });
 
@@ -76,6 +79,17 @@ export default function AddDeliveryForm({ itemId, maxQuantity, unit }: Props) {
             placeholder="توضیحات..."
           />
         </div>
+        {warehouses ? (
+          <div>
+            <label className="block text-sm mb-1.5">از کدام انبار؟</label>
+            <select className="neu-input" value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)} required>
+              <option value="">انتخاب انبار</option>
+              {warehouses.map((w) => <option key={w.id} value={w.id}>{w.name} (موجودی {w.balance.toLocaleString("fa-IR")} {unit})</option>)}
+            </select>
+          </div>
+        ) : (
+          <p className="notice notice-info">این کالا به موجودی انبار وصل نیست (کد آن تعریف نشده)، پس تحویل از موجودی کم نمی‌شود.</p>
+        )}
         {error && (
           <p className="text-sm text-[#e74c3c] text-center">{error}</p>
         )}
